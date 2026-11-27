@@ -9,8 +9,9 @@ use ratatui::{
 };
 use std::sync::LazyLock;
 use regex::Regex;
+use super::history::{Direction, History};
 
-use crate::{grbl::program::commented_line, history::{Direction, History}};
+use crate::grbl::program::commented_line;
 
 
 pub enum KeyEvent {

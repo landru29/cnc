@@ -1,8 +1,6 @@
 mod application;
 mod grbl;
-mod logging;
 mod serial;
-mod history;
 mod frontend;
 
 use std::{
@@ -21,9 +19,7 @@ use application::{
     thread::ThreadedApp,
 };
 use grbl::program::Program;
-use logging::Logger;
 use sys_locale::get_locale;
-use log::info;
 use simplelog::{Config, LevelFilter, WriteLogger};
 use std::fs::File;
 
@@ -46,6 +42,9 @@ struct Cli {
 
     #[arg(long, default_value_t = "".to_string(), env="CNC_LANG")]
     lang: String,
+
+    #[arg(long, default_value_t = 1.0, env="CNC_STATUS_FREQ§UENcy")]
+    status_frequency: f64,
 }
 
 fn main() -> Result<()> {
@@ -109,6 +108,7 @@ fn main() -> Result<()> {
         serial_client.tx.clone(),
         frontend_command_rx,
         frontend_tx,
+        cli.status_frequency,
     )
     .run_bridge();
 

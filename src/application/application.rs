@@ -20,8 +20,6 @@ use crate::{
         },
     }, serial::feedback::Feedback
 };
-use crate::logging::Logger;
-use crate::logging::Level as LogLevel;
 
 use super::{
     keys::{
@@ -263,7 +261,10 @@ impl Application {
                         Status::RealTime(status) => {
                             self.machine_configuration = self.machine_configuration.clone() + status;
 
-                            self.process_program()?;
+                            self.process_program().map_err(|err| {
+                                error!("program processing error: {}", &err);
+                                err
+                            })?;
                         }
                         Status::Error(code) => {
                             error!("GRBL reported error:{code}");
@@ -300,6 +301,8 @@ impl Application {
         ).map_err(|e| {
             error!("frontend error: {}", &e);
             self.running.store(false, Ordering::Relaxed);
+
+            error!("display error: {}", &e);
 
             anyhow::anyhow!("display error: {}", &e)
         })?;

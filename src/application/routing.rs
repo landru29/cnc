@@ -9,6 +9,7 @@ pub struct Channels {
     pub serial_tx: Sender<String>,
     pub ui_rx: Receiver<String>,
     pub ui_tx: Sender<Feedback>,
+    status_delay: Duration,
 }
 
 impl Channels {
@@ -17,8 +18,10 @@ impl Channels {
         serial_tx: Sender<String>,
         ui_rx: Receiver<String>,
         ui_tx: Sender<Feedback>,
+        status_frequency: f64,
     ) -> Self {
-        Self { serial_rx, serial_tx, ui_rx, ui_tx }
+        let status_delay = Duration::from_millis((1000.0/status_frequency) as u64);
+        Self { serial_rx, serial_tx, ui_rx, ui_tx, status_delay }
     }
 
     pub fn run_bridge(
@@ -28,7 +31,7 @@ impl Channels {
         thread::JoinHandle<()>,
         thread::JoinHandle<()>,
     ) {
-        let Channels { serial_rx, serial_tx, ui_rx, ui_tx } = self;
+        let Channels { serial_rx, serial_tx, ui_rx, ui_tx, status_delay } = self;
 
         // Clone pour le thread de polling, avant que serial_tx soit déplacé dans h2
         let poll_tx = serial_tx.clone();
@@ -59,7 +62,7 @@ impl Channels {
             if poll_tx.send("$G".to_string()).is_err() {
                 break;
             }
-            thread::sleep(Duration::from_secs(1));
+            thread::sleep(status_delay);
         });
 
         (h1, h2, h3)
